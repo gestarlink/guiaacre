@@ -1,13 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Search,
-  MapPin,
-  ArrowRight,
-  Star,
-  TrendingUp,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { Search, MapPin, ArrowRight, Star, TrendingUp, Sparkles, Zap } from "lucide-react";
 import { categories } from "@/lib/data";
 import { useBusinesses } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";

@@ -103,8 +103,7 @@ function AdminEmpresaDetail() {
       await doModerate({ data: { id, tier } });
       update({ tier, highlight });
       toast.success(
-        "Plano: " +
-          (tier === "premium" ? "Premium" : tier === "featured" ? "Destaque" : "Básico"),
+        "Plano: " + (tier === "premium" ? "Premium" : tier === "featured" ? "Destaque" : "Básico"),
       );
     } catch (err) {
       toast.error((err as Error).message);

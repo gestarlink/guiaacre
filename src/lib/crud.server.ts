@@ -28,10 +28,7 @@ const businessFieldsSchema = z
     category: z.string().trim().min(1).max(100),
     category_id: z.string().trim().min(1).max(100),
     neighborhood: z.string().trim().max(150).optional(),
-    neighborhood_id: z.union([
-      z.string().trim().min(1).max(150),
-      z.number().int().positive(),
-    ]),
+    neighborhood_id: z.union([z.string().trim().min(1).max(150), z.number().int().positive()]),
     whatsapp: z.string().trim().min(8).max(20),
     address: optionalText(200),
     description: optionalText(1000),
@@ -161,8 +158,7 @@ export const getBusiness = createServerFn({ method: "GET" })
     if (!business) return null;
 
     const user = await getOptionalUser();
-    const canViewPrivate =
-      !!user && (user.role === "admin" || user.id === business.owner_id);
+    const canViewPrivate = !!user && (user.role === "admin" || user.id === business.owner_id);
     if (business.status !== "approved" && !canViewPrivate) return null;
     return business;
   });
@@ -309,17 +305,16 @@ export const listCategories = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const createCategory = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          name: z.string().trim().min(2).max(100),
-          slug: z.string().trim().min(1).max(120),
-          description: optionalText(500),
-          icon: optionalText(120),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        name: z.string().trim().min(2).max(100),
+        slug: z.string().trim().min(1).max(120),
+        description: optionalText(500),
+        icon: optionalText(120),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -334,18 +329,17 @@ export const createCategory = createServerFn({ method: "POST" })
   });
 
 export const updateCategory = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          id: z.number().int().positive(),
-          name: z.string().trim().min(2).max(100),
-          slug: z.string().trim().min(1).max(120),
-          description: optionalText(500),
-          icon: optionalText(120),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        id: z.number().int().positive(),
+        name: z.string().trim().min(2).max(100),
+        slug: z.string().trim().min(1).max(120),
+        description: optionalText(500),
+        icon: optionalText(120),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -375,16 +369,15 @@ export const listCities = createServerFn({ method: "GET" }).handler(async () => 
 });
 
 export const createCity = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          name: z.string().trim().min(2).max(100),
-          slug: z.string().trim().min(1).max(120),
-          state: z.string().trim().length(2).optional(),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        name: z.string().trim().min(2).max(100),
+        slug: z.string().trim().min(1).max(120),
+        state: z.string().trim().length(2).optional(),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -398,17 +391,16 @@ export const createCity = createServerFn({ method: "POST" })
   });
 
 export const updateCity = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          id: z.number().int().positive(),
-          name: z.string().trim().min(2).max(100),
-          slug: z.string().trim().min(1).max(120),
-          state: z.string().trim().length(2).optional(),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        id: z.number().int().positive(),
+        name: z.string().trim().min(2).max(100),
+        slug: z.string().trim().min(1).max(120),
+        state: z.string().trim().length(2).optional(),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -433,13 +425,8 @@ export const deleteCity = createServerFn({ method: "POST" })
 // ---------- Neighborhoods ----------
 
 export const listNeighborhoods = createServerFn({ method: "GET" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({ cityId: z.number().int().positive().optional() })
-        .strict()
-        .optional()
-        .parse(d),
+  .validator((d: unknown) =>
+    z.object({ cityId: z.number().int().positive().optional() }).strict().optional().parse(d),
   )
   .handler(async ({ data }) => {
     let sql =
@@ -455,16 +442,15 @@ export const listNeighborhoods = createServerFn({ method: "GET" })
   });
 
 export const createNeighborhood = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          name: z.string().trim().min(2).max(100),
-          slug: z.string().trim().min(1).max(120),
-          city_id: z.number().int().positive(),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        name: z.string().trim().min(2).max(100),
+        slug: z.string().trim().min(1).max(120),
+        city_id: z.number().int().positive(),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -478,17 +464,16 @@ export const createNeighborhood = createServerFn({ method: "POST" })
   });
 
 export const updateNeighborhood = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          id: z.number().int().positive(),
-          name: z.string().trim().min(2).max(100),
-          slug: z.string().trim().min(1).max(120),
-          city_id: z.number().int().positive(),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        id: z.number().int().positive(),
+        name: z.string().trim().min(2).max(100),
+        slug: z.string().trim().min(1).max(120),
+        city_id: z.number().int().positive(),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -513,9 +498,8 @@ export const deleteNeighborhood = createServerFn({ method: "POST" })
 // ---------- Reviews ----------
 
 export const listReviews = createServerFn({ method: "GET" })
-  .validator(
-    (d: unknown) =>
-      z.object({ businessId: idSchema.optional() }).strict().optional().parse(d),
+  .validator((d: unknown) =>
+    z.object({ businessId: idSchema.optional() }).strict().optional().parse(d),
   )
   .handler(async ({ data }) => {
     const user = await getOptionalUser();
@@ -531,8 +515,7 @@ export const listReviews = createServerFn({ method: "GET" })
         businessId,
       );
       if (!business) return [];
-      const canSeePrivate =
-        !!user && (user.role === "admin" || business.owner_id === user.id);
+      const canSeePrivate = !!user && (user.role === "admin" || business.owner_id === user.id);
       if (business.status !== "approved" && !canSeePrivate) return [];
       businessId = business.id;
     }
@@ -549,16 +532,15 @@ export const listReviews = createServerFn({ method: "GET" })
   });
 
 export const createReview = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          business_id: idSchema,
-          rating: z.number().int().min(1).max(5),
-          comment: z.string().trim().max(2000).optional(),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        business_id: idSchema,
+        rating: z.number().int().min(1).max(5),
+        comment: z.string().trim().max(2000).optional(),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const user = await requireUser();
@@ -594,22 +576,21 @@ export const deleteReview = createServerFn({ method: "POST" })
 
 // ---------- Favorites ----------
 
-export const listFavorites = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const user = await requireUser();
-    return query<{
-      id: string;
-      user_id: string;
-      business_id: string;
-      created_at: string;
-      business_name: string;
-      business_slug: string;
-      image_url: string | null;
-    }>(
-      "SELECT f.*, b.name as business_name, b.slug as business_slug, b.image_url FROM favorites f JOIN businesses b ON f.business_id = b.id WHERE f.user_id = ? ORDER BY f.created_at DESC",
-      user.id,
-    );
-  });
+export const listFavorites = createServerFn({ method: "GET" }).handler(async () => {
+  const user = await requireUser();
+  return query<{
+    id: string;
+    user_id: string;
+    business_id: string;
+    created_at: string;
+    business_name: string;
+    business_slug: string;
+    image_url: string | null;
+  }>(
+    "SELECT f.*, b.name as business_name, b.slug as business_slug, b.image_url FROM favorites f JOIN businesses b ON f.business_id = b.id WHERE f.user_id = ? ORDER BY f.created_at DESC",
+    user.id,
+  );
+});
 
 export const toggleFavorite = createServerFn({ method: "POST" })
   .validator((d: unknown) => z.object({ business_id: idSchema }).strict().parse(d))
@@ -646,26 +627,25 @@ export const toggleFavorite = createServerFn({ method: "POST" })
 // ---------- Analytics ----------
 
 export const createAnalyticsEvent = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          event: z.enum([
-            "page_view",
-            "business_view",
-            "whatsapp_click",
-            "phone_click",
-            "map_click",
-            "favorite_add",
-            "share_click",
-            "category_click",
-            "search",
-          ]),
-          business_id: idSchema.nullable().optional(),
-          metadata: z.string().max(10000).optional(),
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        event: z.enum([
+          "page_view",
+          "business_view",
+          "whatsapp_click",
+          "phone_click",
+          "map_click",
+          "favorite_add",
+          "share_click",
+          "category_click",
+          "search",
+        ]),
+        business_id: idSchema.nullable().optional(),
+        metadata: z.string().max(10000).optional(),
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const user = await getOptionalUser();
@@ -684,24 +664,21 @@ export const createAnalyticsEvent = createServerFn({ method: "POST" })
 
 export const getProfile = createServerFn({ method: "GET" }).handler(async () => {
   const user = await requireUser();
-  return queryOne<
-    Pick<User, "id" | "email" | "name" | "avatar_url" | "role" | "created_at">
-  >(
+  return queryOne<Pick<User, "id" | "email" | "name" | "avatar_url" | "role" | "created_at">>(
     "SELECT id, email, name, avatar_url, role, created_at FROM users WHERE id = ?",
     user.id,
   );
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({
-          name: z.string().trim().min(2).max(100).optional(),
-          avatar_url: optionalHttpUrl,
-        })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({
+        name: z.string().trim().min(2).max(100).optional(),
+        avatar_url: optionalHttpUrl,
+      })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const user = await requireUser();
@@ -733,12 +710,11 @@ export const listUsers = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const updateUserRole = createServerFn({ method: "POST" })
-  .validator(
-    (d: unknown) =>
-      z
-        .object({ id: idSchema, role: z.enum(["admin", "owner", "user"]) })
-        .strict()
-        .parse(d),
+  .validator((d: unknown) =>
+    z
+      .object({ id: idSchema, role: z.enum(["admin", "owner", "user"]) })
+      .strict()
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const actor = await requireAdmin();

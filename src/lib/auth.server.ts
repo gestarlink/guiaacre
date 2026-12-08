@@ -13,7 +13,12 @@ import {
 
 const signUpSchema = z
   .object({
-    email: z.string().trim().email().max(254).transform((email) => email.toLowerCase()),
+    email: z
+      .string()
+      .trim()
+      .email()
+      .max(254)
+      .transform((email) => email.toLowerCase()),
     password: z
       .string()
       .min(8)
@@ -28,7 +33,12 @@ const signUpSchema = z
 
 const signInSchema = z
   .object({
-    email: z.string().trim().email().max(254).transform((email) => email.toLowerCase()),
+    email: z
+      .string()
+      .trim()
+      .email()
+      .max(254)
+      .transform((email) => email.toLowerCase()),
     password: z
       .string()
       .min(1)
