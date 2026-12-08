@@ -120,7 +120,7 @@ function HomePage() {
                       <MapPin className="h-4 w-4 text-brand shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm">{n.name}</p>
-                        <p className="text-xs text-muted-foreground">{n.city}</p>
+                        <p className="text-xs text-muted-foreground">{n.city || "Acre"}</p>
                       </div>
                       {n.slug === selectedSlug && <Check className="h-4 w-4 text-whatsapp" />}
                     </button>
@@ -240,16 +240,8 @@ function HomePage() {
                   key={n.id}
                   to="/bairro/$id"
                   params={{ id: n.slug }}
-                  className="relative h-32 rounded-2xl overflow-hidden shadow-card bg-muted"
+                  className="relative h-32 rounded-2xl overflow-hidden shadow-card bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30"
                 >
-                  {n.image_url && (
-                    <img
-                      src={n.image_url}
-                      alt={n.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <span className="absolute bottom-3 left-3 text-white font-display font-bold text-lg">
                     {n.name}

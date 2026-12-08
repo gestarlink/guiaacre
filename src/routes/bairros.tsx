@@ -4,6 +4,7 @@ import { DesktopShell } from "@/components/DesktopShell";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { useBusinesses } from "@/hooks/useBusinesses";
 import { MapPinned, MapPin } from "lucide-react";
+import { matchesNeighborhood } from "@/lib/neighborhoods";
 
 export const Route = createFileRoute("/bairros")({
   head: () => ({ meta: [{ title: "Bairros — GuiaAcre" }] }),
@@ -41,7 +42,7 @@ function NeighborhoodsPage() {
                 </p>
               )}
               {data.map((n) => {
-                const count = businesses.filter((b) => b.neighborhood_id === n.id).length;
+                const count = businesses.filter((b) => matchesNeighborhood(b, n)).length;
                 return (
                   <Link
                     key={n.id}
@@ -49,21 +50,13 @@ function NeighborhoodsPage() {
                     params={{ id: n.slug }}
                     className="group relative h-64 rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition"
                   >
-                    {n.image_url ? (
-                      <img
-                        src={n.image_url}
-                        alt={n.name}
-                        className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                      />
-                    ) : (
-                      <div className="h-full w-full bg-muted flex items-center justify-center">
-                        <MapPinned className="h-10 w-10 text-muted-foreground" />
-                      </div>
-                    )}
+                    <div className="h-full w-full bg-gradient-to-br from-brand/15 via-muted to-brand/5 flex items-center justify-center">
+                      <MapPinned className="h-10 w-10 text-brand/70" />
+                    </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <div className="absolute bottom-0 inset-x-0 p-5 text-white">
                       <p className="text-xs opacity-80 flex items-center gap-1">
-                        <MapPin className="h-3 w-3" /> {n.city}
+                        <MapPin className="h-3 w-3" /> {n.city || "Acre"}
                       </p>
                       <p className="font-display font-bold text-2xl mt-1">{n.name}</p>
                       <p className="text-sm opacity-90 mt-1">
@@ -103,22 +96,13 @@ function NeighborhoodsPage() {
                 params={{ id: n.slug }}
                 className="relative h-40 rounded-2xl overflow-hidden shadow-card bg-muted"
               >
-                {n.image_url ? (
-                  <img
-                    src={n.image_url}
-                    alt={n.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full flex items-center justify-center">
-                    <MapPinned className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                )}
+                <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-brand/15 via-muted to-brand/5">
+                  <MapPinned className="h-8 w-8 text-brand/70" />
+                </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                 <div className="absolute bottom-3 left-3 text-white">
                   <p className="font-display font-bold text-lg leading-tight">{n.name}</p>
-                  <p className="text-xs opacity-90">{n.city}</p>
+                  <p className="text-xs opacity-90">{n.city || "Acre"}</p>
                 </div>
               </Link>
             ))}

@@ -5,6 +5,7 @@ import { Plus, Trash2, MapPinned, Save, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useNeighborhoods, type DBNeighborhood } from "@/hooks/useNeighborhoods";
+import { useCities } from "@/hooks/useCities";
 import { AdminShell } from "@/components/AdminShell";
 import { createNeighborhood, updateNeighborhood, deleteNeighborhood } from "@/lib/crud.server";
 
@@ -26,9 +27,10 @@ function AdminBairrosPage() {
   const { user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const { data, refetch } = useNeighborhoods();
+  const { data: cities } = useCities();
   const [editing, setEditing] = useState<DBNeighborhood | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: "", city: "Rio Branco", image_url: "" });
+  const [form, setForm] = useState({ name: "", city_id: "" });
   const [saving, setSaving] = useState(false);
 
   const doCreate = useServerFn(createNeighborhood);
@@ -42,29 +44,30 @@ function AdminBairrosPage() {
   const reset = () => {
     setEditing(null);
     setShowForm(false);
-    setForm({ name: "", city: "Rio Branco", image_url: "" });
+    setForm({ name: "", city_id: "" });
   };
 
   const startNew = () => {
     setEditing(null);
-    setForm({ name: "", city: "Rio Branco", image_url: "" });
+    setForm({ name: "", city_id: "" });
     setShowForm(true);
   };
 
   const startEdit = (n: DBNeighborhood) => {
     setEditing(n);
-    setForm({ name: n.name, city: n.city, image_url: n.image_url ?? "" });
+    setForm({ name: n.name, city_id: String(n.city_id) });
     setShowForm(true);
   };
 
   const onSave = async () => {
     if (form.name.trim().length < 2) return toast.error("Nome muito curto");
+    if (!form.city_id) return toast.error("Selecione a cidade");
     setSaving(true);
     try {
       const payload = {
         name: form.name.trim(),
         slug: editing?.slug || slugify(form.name),
-        city_id: 1,
+        city_id: Number(form.city_id),
       };
       if (editing) {
         await doUpdate({ data: { ...payload, id: Number(editing.id) } });
@@ -82,10 +85,10 @@ function AdminBairrosPage() {
     }
   };
 
-  const onDelete = async (id: string) => {
+  const onDelete = async (id: number) => {
     if (!confirm("Excluir este bairro?")) return;
     try {
-      await doDelete({ data: { id: Number(id) } });
+      await doDelete({ data: { id } });
       toast.success("Excluído");
       refetch();
     } catch (err) {
@@ -139,22 +142,18 @@ function AdminBairrosPage() {
             </label>
             <label className="block">
               <span className="text-xs font-medium text-muted-foreground">Cidade</span>
-              <input
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
+              <select
+                value={form.city_id}
+                onChange={(e) => setForm({ ...form, city_id: e.target.value })}
                 className="input mt-1"
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                URL da imagem (opcional)
-              </span>
-              <input
-                value={form.image_url}
-                onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                placeholder="https://..."
-                className="input mt-1"
-              />
+              >
+                <option value="">Selecione...</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
           <div className="flex gap-2 mt-4">
@@ -192,20 +191,14 @@ function AdminBairrosPage() {
                 key={n.id}
                 className="flex items-center gap-3 p-3 sm:p-4 hover:bg-muted/30 transition"
               >
-                {n.image_url ? (
-                  <img
-                    src={n.image_url}
-                    alt={n.name}
-                    className="h-12 w-12 rounded-lg object-cover shrink-0"
-                  />
-                ) : (
-                  <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                    <MapPinned className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                )}
+                <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                  <MapPinned className="h-5 w-5 text-muted-foreground" />
+                </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-display font-semibold truncate">{n.name}</p>
-                  <p className="text-xs text-muted-foreground">{n.city}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {n.city || "Município não informado"}
+                  </p>
                 </div>
                 <button
                   onClick={() => startEdit(n)}

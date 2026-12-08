@@ -89,7 +89,6 @@ function AddBusinessPage() {
           address: parsed.address || null,
           description: parsed.description || null,
           image_url: imageUrl,
-          status: "pending",
           latitude: coords?.lat ?? null,
           longitude: coords?.lng ?? null,
         },

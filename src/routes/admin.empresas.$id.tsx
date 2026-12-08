@@ -18,7 +18,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { AdminShell } from "@/components/AdminShell";
-import { getBusiness, updateBusiness, deleteBusiness } from "@/lib/crud.server";
+import { getBusiness, moderateBusiness, updateBusiness, deleteBusiness } from "@/lib/crud.server";
 import type { DBBusiness, BusinessTier } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { categories } from "@/lib/data";
@@ -39,6 +39,7 @@ function AdminEmpresaDetail() {
   const [saving, setSaving] = useState(false);
 
   const doGet = useServerFn(getBusiness);
+  const doModerate = useServerFn(moderateBusiness);
   const doUpdate = useServerFn(updateBusiness);
   const doDelete = useServerFn(deleteBusiness);
 
@@ -80,34 +81,34 @@ function AdminEmpresaDetail() {
   const update = (patch: Partial<DBBusiness>) =>
     setBiz((prev) => (prev ? { ...prev, ...patch } : prev));
 
-  const persist = async (patch: Record<string, unknown>, msg: string) => {
+  const setStatus = async (status: "approved" | "rejected" | "pending") => {
     try {
-      await doUpdate({ data: { id, ...patch } });
-      toast.success(msg);
+      await doModerate({ data: { id, status } });
+      update({ status });
+      toast.success(
+        status === "approved"
+          ? "Empresa aprovada"
+          : status === "rejected"
+            ? "Rejeitada"
+            : "Marcada como pendente",
+      );
     } catch (err) {
       toast.error((err as Error).message);
     }
   };
 
-  const setStatus = async (status: "approved" | "rejected" | "pending") => {
-    update({ status });
-    await persist(
-      { status },
-      status === "approved"
-        ? "Empresa aprovada"
-        : status === "rejected"
-          ? "Rejeitada"
-          : "Marcada como pendente",
-    );
-  };
-
   const setTier = async (tier: BusinessTier) => {
     const highlight = tier === "featured" || tier === "premium";
-    update({ tier, highlight });
-    await persist(
-      { tier, highlight },
-      `Plano: ${tier === "premium" ? "Premium" : tier === "featured" ? "Destaque" : "Básico"}`,
-    );
+    try {
+      await doModerate({ data: { id, tier } });
+      update({ tier, highlight });
+      toast.success(
+        "Plano: " +
+          (tier === "premium" ? "Premium" : tier === "featured" ? "Destaque" : "Básico"),
+      );
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
   };
 
   const saveAll = async () => {
@@ -197,15 +198,21 @@ function AdminEmpresaDetail() {
               </Field>
               <Field label="Bairro">
                 <select
-                  value={biz.neighborhood_id}
+                  value={
+                    neighborhoods.find(
+                      (n) =>
+                        n.slug === biz.neighborhood_id ||
+                        String(n.id) === String(biz.neighborhood_id),
+                    )?.slug ?? ""
+                  }
                   onChange={(e) => {
-                    const n = neighborhoods.find((x) => x.id === e.target.value);
-                    if (n) update({ neighborhood_id: n.id, neighborhood: n.name });
+                    const n = neighborhoods.find((x) => x.slug === e.target.value);
+                    if (n) update({ neighborhood_id: n.slug, neighborhood: n.name });
                   }}
                   className="input"
                 >
                   {neighborhoods.map((n) => (
-                    <option key={n.id} value={n.id}>
+                    <option key={n.id} value={n.slug}>
                       {n.name}
                     </option>
                   ))}
@@ -233,7 +240,6 @@ function AdminEmpresaDetail() {
                   onChange={(e) => {
                     const url = e.target.value || null;
                     update({ image_url: url });
-                    void persist({ image_url: url }, "Foto atualizada");
                   }}
                   placeholder="https://..."
                   className="input"

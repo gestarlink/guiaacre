@@ -6,7 +6,6 @@ import {
   Star,
   TrendingUp,
   Sparkles,
-  ShieldCheck,
   Zap,
 } from "lucide-react";
 import { categories } from "@/lib/data";
@@ -66,13 +65,13 @@ export function DesktopHome() {
 
             <div className="mt-8 flex flex-wrap gap-6 text-sm">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4" /> Negócios verificados
+                <MapPin className="h-4 w-4" /> Negócios cadastrados no Acre
               </div>
               <div className="flex items-center gap-2">
                 <Zap className="h-4 w-4" /> Contato em 1 clique
               </div>
               <div className="flex items-center gap-2">
-                <Star className="h-4 w-4" /> Avaliações reais
+                <Star className="h-4 w-4" /> Avaliações da comunidade
               </div>
             </div>
           </div>
@@ -88,16 +87,10 @@ export function DesktopHome() {
                     i % 2 === 0 ? "h-48" : "h-64"
                   } ${i === 1 ? "mt-8" : ""}`}
                 >
-                  {n.image_url && (
-                    <img
-                      src={n.image_url}
-                      alt={n.name}
-                      className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                    />
-                  )}
+                  <div className="absolute inset-0 bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-4 text-white">
-                    <p className="text-xs opacity-80">{n.city}</p>
+                    <p className="text-xs opacity-80">{n.city || "Acre"}</p>
                     <p className="font-display font-bold text-lg">{n.name}</p>
                   </div>
                 </Link>
@@ -213,18 +206,11 @@ export function DesktopHome() {
                 key={n.id}
                 to="/bairro/$id"
                 params={{ id: n.slug }}
-                className="relative h-48 rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition group"
+                className="relative h-48 rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition group bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30"
               >
-                {n.image_url && (
-                  <img
-                    src={n.image_url}
-                    alt={n.name}
-                    className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                  />
-                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <div className="absolute bottom-0 inset-x-0 p-4 text-white">
-                  <p className="text-xs opacity-80">{n.city}</p>
+                  <p className="text-xs opacity-80">{n.city || "Acre"}</p>
                   <p className="font-display font-bold text-xl">{n.name}</p>
                 </div>
               </Link>

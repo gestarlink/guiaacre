@@ -14,19 +14,19 @@ export const Route = createFileRoute("/auth")({
 });
 
 const signupSchema = z.object({
-  email: z.string().trim().email("E-mail inválido").max(255),
-  password: z.string().min(6, "Mínimo 6 caracteres").max(72),
+  email: z.string().trim().email("E-mail inválido").max(254),
+  password: z.string().min(8, "Mínimo 8 caracteres").max(72),
   name: z.string().trim().min(2, "Informe seu nome").max(100),
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email("E-mail inválido").max(255),
+  email: z.string().trim().email("E-mail inválido").max(254),
   password: z.string().min(1, "Senha obrigatória").max(72),
 });
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refreshSession } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: "", password: "", name: "" });
@@ -51,11 +51,13 @@ function AuthPage() {
         const result = await doSignUp({
           data: { email: parsed.email, password: parsed.password, name: parsed.name },
         });
+        await refreshSession();
         toast.success("Conta criada com sucesso!");
         await redirectAfterAuth(result.user.role);
       } else {
         const parsed = loginSchema.parse(form);
         const result = await doSignIn({ data: { email: parsed.email, password: parsed.password } });
+        await refreshSession();
         toast.success("Bem-vindo!");
         await redirectAfterAuth(result.user.role);
       }
