@@ -5,6 +5,8 @@ import { useBusinesses } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { TierBadge } from "@/components/TierBadge";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { BusinessImage } from "@/components/BusinessImage";
+import { NeighborhoodCover } from "@/components/NeighborhoodCover";
 
 export function DesktopHome() {
   const { data: all } = useBusinesses();
@@ -79,7 +81,8 @@ export function DesktopHome() {
                     i % 2 === 0 ? "h-48" : "h-64"
                   } ${i === 1 ? "mt-8" : ""}`}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30" />
+                  <NeighborhoodCover neighborhood={n} businesses={all} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-4 text-white">
                     <p className="text-xs opacity-80">{n.city || "Acre"}</p>
@@ -200,6 +203,7 @@ export function DesktopHome() {
                 params={{ id: n.slug }}
                 className="relative h-48 rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition group bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30"
               >
+                <NeighborhoodCover neighborhood={n} businesses={all} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <div className="absolute bottom-0 inset-x-0 p-4 text-white">
                   <p className="text-xs opacity-80">{n.city || "Acre"}</p>
@@ -272,18 +276,12 @@ function DesktopBusinessCard({
         <div
           className={`relative overflow-hidden ${variant === "premium" ? "h-52" : "h-44"} bg-muted`}
         >
-          {b.image_url ? (
-            <img
-              src={b.image_url}
-              alt={b.name}
-              loading="lazy"
-              className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-            />
-          ) : (
-            <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
-              Sem foto
-            </div>
-          )}
+          <BusinessImage
+            src={b.image_url}
+            name={b.name}
+            category={b.category}
+            className="h-full w-full group-hover:scale-110 transition duration-500"
+          />
           <div className="absolute top-3 left-3">
             <TierBadge tier={b.tier} />
           </div>

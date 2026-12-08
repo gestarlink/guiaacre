@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { listBusinesses } from "@/lib/crud.server";
+import { withTimeout } from "@/lib/async";
 
 export type BusinessTier = "basic" | "featured" | "premium";
 
@@ -31,17 +32,34 @@ export function useBusinesses(filter?: {
 }) {
   const [data, setData] = useState<DBBusiness[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const status = filter?.status;
+  const ownerId = filter?.ownerId;
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const rows = await listBusinesses({ data: filter });
-    setData((rows as DBBusiness[]) ?? []);
-    setLoading(false);
-  }, [filter?.status, filter?.ownerId]);
+    setError(false);
+    try {
+      const rows = await withTimeout(
+        listBusinesses({
+          data: status === undefined && ownerId === undefined ? undefined : { status, ownerId },
+        }),
+        10_000,
+        "A consulta dos negócios demorou mais que o esperado.",
+      );
+      setData((rows as DBBusiness[]) ?? []);
+    } catch (cause) {
+      console.error("Não foi possível carregar os negócios do GuiaAcre.", cause);
+      setData([]);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [status, ownerId]);
 
   useEffect(() => {
     fetchAll();
   }, [fetchAll]);
 
-  return { data, loading, refetch: fetchAll };
+  return { data, loading, error, refetch: fetchAll };
 }

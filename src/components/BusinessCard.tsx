@@ -5,6 +5,7 @@ import { TierBadge } from "./TierBadge";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useGeolocation, haversineKm, formatDistance } from "@/hooks/useGeolocation";
 import type { DBBusiness } from "@/hooks/useBusinesses";
+import { BusinessImage } from "@/components/BusinessImage";
 
 function useDistance(b: DBBusiness) {
   const { coords } = useGeolocation();
@@ -52,14 +53,12 @@ export function FeaturedCard({ b, fullWidth = false }: { b: DBBusiness; fullWidt
           aria-label={`Ver detalhes de ${b.name}`}
           className="block h-full w-full"
         >
-          {b.image_url && (
-            <img
-              src={b.image_url}
-              alt={b.name}
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-          )}
+          <BusinessImage
+            src={b.image_url}
+            name={b.name}
+            category={b.category}
+            className="h-full w-full"
+          />
         </Link>
         <FavButton id={b.id} floating />
       </div>
@@ -99,31 +98,34 @@ export function BusinessRow({ b }: { b: DBBusiness }) {
         aria-label={`Ver detalhes de ${b.name}`}
         className="flex flex-1 min-w-0 gap-3"
       >
-        {b.image_url && (
-          <img
-            src={b.image_url}
-            alt={b.name}
-            loading="lazy"
-            className="h-24 w-24 rounded-xl object-cover shrink-0"
-          />
-        )}
+        <BusinessImage
+          src={b.image_url}
+          name={b.name}
+          category={b.category}
+          className="h-24 w-24 rounded-xl"
+        />
         <div className="flex-1 min-w-0 flex flex-col justify-between">
           <div>
             <h3 className="font-display font-semibold text-[15px] leading-tight truncate">
               {b.name}
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {b.category} · {b.neighborhood}
-            </p>
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">{b.category}</p>
             {b.tier !== "basic" && (
               <div className="mt-1">
                 <TierBadge tier={b.tier} />
               </div>
             )}
           </div>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5 text-destructive" /> {b.neighborhood}
-            {distance && <span className="ml-1 text-whatsapp font-semibold">· {distance}</span>}
+          <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-destructive" />
+            <span className="min-w-0 truncate" title={b.neighborhood}>
+              {b.neighborhood}
+            </span>
+            {distance && (
+              <span className="ml-auto shrink-0 whitespace-nowrap text-whatsapp font-semibold">
+                · {distance}
+              </span>
+            )}
           </span>
         </div>
       </Link>

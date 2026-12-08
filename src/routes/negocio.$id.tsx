@@ -1,7 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, MapPin, Star, Clock, Share2, Heart, Send } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  MapPin,
+  Star,
+  Clock,
+  Share2,
+  Heart,
+  Send,
+  Phone,
+  RefreshCw,
+} from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { MobileShell } from "@/components/MobileShell";
 import { DesktopShell } from "@/components/DesktopShell";
@@ -9,13 +19,14 @@ import { DesktopBusiness } from "@/components/desktop/DesktopBusiness";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Stars } from "@/components/Stars";
 import { TierBadge } from "@/components/TierBadge";
-import { getBusiness, createReview } from "@/lib/crud.server";
+import { createReview } from "@/lib/crud.server";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation, haversineKm, formatDistance } from "@/hooks/useGeolocation";
 import { useReviews } from "@/hooks/useReviews";
-import type { DBBusiness } from "@/hooks/useBusinesses";
+import { useBusiness } from "@/hooks/useBusiness";
 import { MapView } from "@/components/MapView";
+import { BusinessImage } from "@/components/BusinessImage";
 
 export const Route = createFileRoute("/negocio/$id")({
   head: () => ({
@@ -29,8 +40,7 @@ export const Route = createFileRoute("/negocio/$id")({
 
 function BusinessPage() {
   const { id } = Route.useParams();
-  const [b, setB] = useState<DBBusiness | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { business: b, loading, error, retry } = useBusiness(id);
   const { isFav, toggle } = useFavorites();
   const { user } = useAuth();
   const { coords } = useGeolocation();
@@ -40,16 +50,7 @@ function BusinessPage() {
   const [comment, setComment] = useState("");
   const [posting, setPosting] = useState(false);
 
-  const doGet = useServerFn(getBusiness);
   const doCreateReview = useServerFn(createReview);
-
-  useEffect(() => {
-    (async () => {
-      const data = await doGet({ data: { id } });
-      setB(data as DBBusiness | null);
-      setLoading(false);
-    })();
-  }, [id]);
 
   const distance =
     coords && b?.latitude != null && b?.longitude != null
@@ -99,6 +100,42 @@ function BusinessPage() {
     );
   }
 
+  if (error) {
+    return (
+      <>
+        <div className="hidden md:block">
+          <DesktopShell>
+            <div className="mx-auto max-w-7xl px-6 py-20 text-center">
+              <p className="text-muted-foreground">Não foi possível carregar este negócio agora.</p>
+              <button
+                onClick={retry}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground"
+              >
+                <RefreshCw className="h-4 w-4" /> Tentar novamente
+              </button>
+            </div>
+          </DesktopShell>
+        </div>
+        <div className="md:hidden">
+          <MobileShell>
+            <div className="p-8 text-center">
+              <p className="text-muted-foreground">Não foi possível carregar este negócio agora.</p>
+              <button
+                onClick={retry}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground"
+              >
+                <RefreshCw className="h-4 w-4" /> Tentar novamente
+              </button>
+              <Link to="/buscar" className="mt-3 block text-sm text-brand underline">
+                Voltar à busca
+              </Link>
+            </div>
+          </MobileShell>
+        </div>
+      </>
+    );
+  }
+
   if (!b) {
     return (
       <>
@@ -133,7 +170,7 @@ function BusinessPage() {
       {/* DESKTOP */}
       <div className="hidden md:block">
         <DesktopShell>
-          <DesktopBusiness id={id} />
+          <DesktopBusiness business={b} />
         </DesktopShell>
       </div>
 
@@ -141,13 +178,13 @@ function BusinessPage() {
       <div className="md:hidden">
         <MobileShell>
           <div className="relative">
-            {b.image_url && (
-              <img
-                src={b.image_url}
-                alt={b.name}
-                className="h-64 w-full object-cover rounded-b-3xl"
-              />
-            )}
+            <BusinessImage
+              src={b.image_url}
+              name={b.name}
+              category={b.category}
+              size="hero"
+              className="h-64 w-full rounded-b-3xl"
+            />
             <Link
               to="/"
               className="absolute top-12 left-4 h-10 w-10 rounded-full bg-card shadow-card flex items-center justify-center"

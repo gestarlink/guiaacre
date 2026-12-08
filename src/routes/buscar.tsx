@@ -23,7 +23,7 @@ function SearchPage() {
   const { cat: initialCat } = Route.useSearch();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(initialCat ?? null);
-  const { data } = useBusinesses();
+  const { data, loading, error, refetch } = useBusinesses();
   const list = data.filter(
     (b) =>
       (!cat || b.category_id === cat) && (!q || b.name.toLowerCase().includes(q.toLowerCase())),
@@ -81,10 +81,21 @@ function SearchPage() {
           </div>
 
           <section className="px-4 mt-4 space-y-3">
-            {list.map((b) => (
-              <BusinessRow key={b.id} b={b} />
-            ))}
-            {list.length === 0 && (
+            {loading && (
+              <p className="text-center text-muted-foreground py-12 text-sm">
+                Carregando negócios…
+              </p>
+            )}
+            {error && (
+              <div className="text-center text-muted-foreground py-12 text-sm">
+                <p>Não foi possível carregar os negócios agora.</p>
+                <button onClick={refetch} className="mt-3 text-brand font-semibold underline">
+                  Tentar novamente
+                </button>
+              </div>
+            )}
+            {!loading && !error && list.map((b) => <BusinessRow key={b.id} b={b} />)}
+            {!loading && !error && list.length === 0 && (
               <p className="text-center text-muted-foreground py-12 text-sm">
                 Nenhum resultado encontrado.
               </p>

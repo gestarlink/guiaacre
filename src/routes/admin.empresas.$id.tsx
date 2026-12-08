@@ -59,7 +59,7 @@ function AdminEmpresaDetail() {
       }
       setLoadingBiz(false);
     })();
-  }, [id]);
+  }, [doGet, id]);
 
   if (loading || loadingBiz) {
     return (

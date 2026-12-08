@@ -1,39 +1,30 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, MapPin, Star, Clock, Share2, Heart, Send, Phone } from "lucide-react";
 import { toast } from "sonner";
-import { getBusiness } from "@/lib/crud.server";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/hooks/useAuth";
 import { useReviews, createReview } from "@/hooks/useReviews";
 import { Stars } from "@/components/Stars";
 import { TierBadge } from "@/components/TierBadge";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { BusinessImage } from "@/components/BusinessImage";
 import { MapView } from "@/components/MapView";
 import type { DBBusiness } from "@/hooks/useBusinesses";
 
-export function DesktopBusiness({ id }: { id: string }) {
-  const [b, setB] = useState<DBBusiness | null>(null);
-  const [loading, setLoading] = useState(true);
+export function DesktopBusiness({ business: b }: { business: DBBusiness }) {
   const { isFav, toggle } = useFavorites();
   const { user } = useAuth();
-  const { reviews, avg, count, refetch } = useReviews(id);
+  const { reviews, avg, count, refetch } = useReviews(b.id);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [posting, setPosting] = useState(false);
-
-  useEffect(() => {
-    getBusiness({ data: { id } }).then((data) => {
-      setB(data as DBBusiness | null);
-      setLoading(false);
-    });
-  }, [id]);
 
   const submitReview = async () => {
     if (!user) return toast.error("Faça login para avaliar");
     setPosting(true);
     try {
-      await createReview({ business_id: id, rating, comment: comment.trim() });
+      await createReview({ business_id: b.id, rating, comment: comment.trim() });
       toast.success("Avaliação enviada!");
       setComment("");
       refetch();
@@ -44,31 +35,19 @@ export function DesktopBusiness({ id }: { id: string }) {
     }
   };
 
-  if (loading)
-    return (
-      <div className="mx-auto max-w-7xl px-6 py-20 text-center text-muted-foreground">
-        Carregando...
-      </div>
-    );
-  if (!b)
-    return (
-      <div className="mx-auto max-w-7xl px-6 py-20 text-center">
-        <p>Negócio não encontrado.</p>
-        <Link to="/" className="text-brand underline">
-          Voltar à home
-        </Link>
-      </div>
-    );
-
   const fav = isFav(b.id);
 
   return (
     <div>
       {/* Hero */}
       <div className="relative h-[420px] bg-muted overflow-hidden">
-        {b.image_url && (
-          <img src={b.image_url} alt={b.name} className="h-full w-full object-cover" />
-        )}
+        <BusinessImage
+          src={b.image_url}
+          name={b.name}
+          category={b.category}
+          size="hero"
+          className="h-full w-full"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         <div className="absolute inset-0 mx-auto max-w-7xl px-6 flex flex-col justify-between py-8">
           <Link

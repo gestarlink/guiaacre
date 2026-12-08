@@ -23,12 +23,17 @@ export const Route = createFileRoute("/bairro/$id")({
 
 function NeighborhoodPage() {
   const { id } = Route.useParams();
-  const { data: neighborhoods, loading: nLoading } = useNeighborhoods();
-  const { data } = useBusinesses();
+  const {
+    data: neighborhoods,
+    loading: nLoading,
+    error: nError,
+    refetch: refetchNeighborhoods,
+  } = useNeighborhoods();
+  const { data, loading: businessesLoading, error: businessesError, refetch } = useBusinesses();
   const neighborhood = neighborhoods.find((n) => n.slug === id);
   const list = neighborhood ? data.filter((b) => matchesNeighborhood(b, neighborhood)) : [];
 
-  if (!nLoading && !neighborhood) {
+  if (!nLoading && !nError && !neighborhood) {
     return (
       <MobileShell>
         <div className="p-8 text-center">
@@ -80,10 +85,35 @@ function NeighborhoodPage() {
           </div>
 
           <section className="px-4 mt-5 space-y-3 pb-6">
-            {list.map((b) => (
-              <BusinessRow key={b.id} b={b} />
-            ))}
-            {list.length === 0 && (
+            {nError && (
+              <div className="text-center text-muted-foreground py-12 text-sm">
+                <p>Não foi possível carregar este bairro agora.</p>
+                <button
+                  onClick={refetchNeighborhoods}
+                  className="mt-3 text-brand font-semibold underline"
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            )}
+            {!nError && (nLoading || businessesLoading) && (
+              <p className="text-center text-muted-foreground py-12 text-sm">
+                Carregando negócios…
+              </p>
+            )}
+            {!nError && businessesError && (
+              <div className="text-center text-muted-foreground py-12 text-sm">
+                <p>Não foi possível carregar os negócios deste bairro.</p>
+                <button onClick={refetch} className="mt-3 text-brand font-semibold underline">
+                  Tentar novamente
+                </button>
+              </div>
+            )}
+            {!nError &&
+              !businessesLoading &&
+              !businessesError &&
+              list.map((b) => <BusinessRow key={b.id} b={b} />)}
+            {!nError && !businessesLoading && !businessesError && list.length === 0 && (
               <p className="text-center text-muted-foreground py-12 text-sm">
                 Nenhum negócio cadastrado neste bairro ainda.
               </p>

@@ -7,6 +7,7 @@ import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { TierBadge } from "@/components/TierBadge";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { matchesNeighborhood } from "@/lib/neighborhoods";
+import { BusinessImage } from "@/components/BusinessImage";
 
 export function DesktopSearch({ initialCat }: { initialCat?: string }) {
   const [q, setQ] = useState("");
@@ -160,17 +161,12 @@ export function DesktopSearch({ initialCat }: { initialCat?: string }) {
                     className="group block"
                   >
                     <div className="relative h-44 bg-muted overflow-hidden">
-                      {b.image_url ? (
-                        <img
-                          src={b.image_url}
-                          alt={b.name}
-                          className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                        />
-                      ) : (
-                        <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
-                          Sem foto
-                        </div>
-                      )}
+                      <BusinessImage
+                        src={b.image_url}
+                        name={b.name}
+                        category={b.category}
+                        className="h-full w-full group-hover:scale-110 transition duration-500"
+                      />
                       <div className="absolute top-3 left-3">
                         <TierBadge tier={b.tier} />
                       </div>

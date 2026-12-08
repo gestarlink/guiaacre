@@ -5,6 +5,8 @@ import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { TierBadge } from "@/components/TierBadge";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { matchesNeighborhood } from "@/lib/neighborhoods";
+import { BusinessImage } from "@/components/BusinessImage";
+import { NeighborhoodCover } from "@/components/NeighborhoodCover";
 
 export function DesktopNeighborhood({ slug }: { slug: string }) {
   const { data: neighborhoods } = useNeighborhoods();
@@ -26,6 +28,7 @@ export function DesktopNeighborhood({ slug }: { slug: string }) {
   return (
     <div>
       <div className="relative h-72 bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30 overflow-hidden">
+        <NeighborhoodCover neighborhood={neighborhood} businesses={data} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/30" />
         <div className="absolute inset-0 mx-auto max-w-7xl px-6 flex flex-col justify-end pb-10 text-white">
           <Link
@@ -64,17 +67,12 @@ export function DesktopNeighborhood({ slug }: { slug: string }) {
                   className="group block"
                 >
                   <div className="relative h-48 bg-muted overflow-hidden">
-                    {b.image_url ? (
-                      <img
-                        src={b.image_url}
-                        alt={b.name}
-                        className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                      />
-                    ) : (
-                      <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
-                        Sem foto
-                      </div>
-                    )}
+                    <BusinessImage
+                      src={b.image_url}
+                      name={b.name}
+                      category={b.category}
+                      className="h-full w-full group-hover:scale-110 transition duration-500"
+                    />
                     <div className="absolute top-3 left-3">
                       <TierBadge tier={b.tier} />
                     </div>

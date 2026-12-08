@@ -7,6 +7,7 @@ import { DesktopShell } from "@/components/DesktopShell";
 import { DesktopHome } from "@/components/desktop/DesktopHome";
 import { categories } from "@/lib/data";
 import { FeaturedCard, BusinessRow } from "@/components/BusinessCard";
+import { NeighborhoodCover } from "@/components/NeighborhoodCover";
 import { useBusinesses } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -242,6 +243,7 @@ function HomePage() {
                   params={{ id: n.slug }}
                   className="relative h-32 rounded-2xl overflow-hidden shadow-card bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30"
                 >
+                  <NeighborhoodCover neighborhood={n} businesses={all} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <span className="absolute bottom-3 left-3 text-white font-display font-bold text-lg">
                     {n.name}

@@ -3,8 +3,9 @@ import { MobileShell } from "@/components/MobileShell";
 import { DesktopShell } from "@/components/DesktopShell";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { useBusinesses } from "@/hooks/useBusinesses";
-import { MapPinned, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { matchesNeighborhood } from "@/lib/neighborhoods";
+import { NeighborhoodCover } from "@/components/NeighborhoodCover";
 
 export const Route = createFileRoute("/bairros")({
   head: () => ({ meta: [{ title: "Bairros — GuiaAcre" }] }),
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/bairros")({
 });
 
 function NeighborhoodsPage() {
-  const { data, loading } = useNeighborhoods();
+  const { data, loading, error, refetch } = useNeighborhoods();
   const { data: businesses } = useBusinesses();
 
   return (
@@ -36,36 +37,43 @@ function NeighborhoodsPage() {
                   Carregando...
                 </p>
               )}
-              {!loading && data.length === 0 && (
+              {!loading && error && (
+                <div className="col-span-full py-16 text-center text-muted-foreground">
+                  <p>Não foi possível carregar os bairros agora.</p>
+                  <button onClick={refetch} className="mt-3 text-brand font-semibold underline">
+                    Tentar novamente
+                  </button>
+                </div>
+              )}
+              {!loading && !error && data.length === 0 && (
                 <p className="col-span-full text-center text-muted-foreground py-16">
                   Nenhum bairro cadastrado ainda.
                 </p>
               )}
-              {data.map((n) => {
-                const count = businesses.filter((b) => matchesNeighborhood(b, n)).length;
-                return (
-                  <Link
-                    key={n.id}
-                    to="/bairro/$id"
-                    params={{ id: n.slug }}
-                    className="group relative h-64 rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition"
-                  >
-                    <div className="h-full w-full bg-gradient-to-br from-brand/15 via-muted to-brand/5 flex items-center justify-center">
-                      <MapPinned className="h-10 w-10 text-brand/70" />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    <div className="absolute bottom-0 inset-x-0 p-5 text-white">
-                      <p className="text-xs opacity-80 flex items-center gap-1">
-                        <MapPin className="h-3 w-3" /> {n.city || "Acre"}
-                      </p>
-                      <p className="font-display font-bold text-2xl mt-1">{n.name}</p>
-                      <p className="text-sm opacity-90 mt-1">
-                        {count} negócio{count !== 1 ? "s" : ""}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
+              {!error &&
+                data.map((n) => {
+                  const count = businesses.filter((b) => matchesNeighborhood(b, n)).length;
+                  return (
+                    <Link
+                      key={n.id}
+                      to="/bairro/$id"
+                      params={{ id: n.slug }}
+                      className="group relative h-64 rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition"
+                    >
+                      <NeighborhoodCover neighborhood={n} businesses={businesses} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                      <div className="absolute bottom-0 inset-x-0 p-5 text-white">
+                        <p className="text-xs opacity-80 flex items-center gap-1">
+                          <MapPin className="h-3 w-3" /> {n.city || "Acre"}
+                        </p>
+                        <p className="font-display font-bold text-2xl mt-1">{n.name}</p>
+                        <p className="text-sm opacity-90 mt-1">
+                          {count} negócio{count !== 1 ? "s" : ""}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
             </div>
           </div>
         </DesktopShell>
@@ -84,28 +92,36 @@ function NeighborhoodsPage() {
                 Carregando...
               </p>
             )}
-            {!loading && data.length === 0 && (
+            {!loading && error && (
+              <div className="col-span-2 py-8 text-center text-sm text-muted-foreground">
+                <p>Não foi possível carregar os bairros agora.</p>
+                <button onClick={refetch} className="mt-3 text-brand font-semibold underline">
+                  Tentar novamente
+                </button>
+              </div>
+            )}
+            {!loading && !error && data.length === 0 && (
               <p className="col-span-2 text-center text-sm text-muted-foreground py-8">
                 Nenhum bairro cadastrado ainda.
               </p>
             )}
-            {data.map((n) => (
-              <Link
-                key={n.id}
-                to="/bairro/$id"
-                params={{ id: n.slug }}
-                className="relative h-40 rounded-2xl overflow-hidden shadow-card bg-muted"
-              >
-                <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-brand/15 via-muted to-brand/5">
-                  <MapPinned className="h-8 w-8 text-brand/70" />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                <div className="absolute bottom-3 left-3 text-white">
-                  <p className="font-display font-bold text-lg leading-tight">{n.name}</p>
-                  <p className="text-xs opacity-90">{n.city || "Acre"}</p>
-                </div>
-              </Link>
-            ))}
+            {!error &&
+              data.map((n) => (
+                <Link
+                  key={n.id}
+                  to="/bairro/$id"
+                  params={{ id: n.slug }}
+                  className="relative h-40 rounded-2xl overflow-hidden shadow-card bg-muted"
+                >
+                  <NeighborhoodCover neighborhood={n} businesses={businesses} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <div className="absolute bottom-3 left-3 text-white">
+                    <p className="font-display font-bold text-lg leading-tight">{n.name}</p>
+                    <p className="text-xs opacity-90">{n.city || "Acre"}</p>
+                  </div>
+                </Link>
+              ))}
           </section>
         </MobileShell>
       </div>
