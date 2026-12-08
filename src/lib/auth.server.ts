@@ -59,7 +59,7 @@ export type AuthUser = {
 };
 
 export const signUp = createServerFn({ method: "POST" })
-  .validator((d: unknown) => signUpSchema.parse(d))
+  .inputValidator((d: unknown) => signUpSchema.parse(d))
   .handler(async ({ data }) => {
     const existing = await queryOne<{ id: string }>(
       "SELECT id FROM users WHERE lower(email) = ?",
@@ -94,7 +94,7 @@ export const signUp = createServerFn({ method: "POST" })
   });
 
 export const signIn = createServerFn({ method: "POST" })
-  .validator((d: unknown) => signInSchema.parse(d))
+  .inputValidator((d: unknown) => signInSchema.parse(d))
   .handler(async ({ data }) => {
     const user = await queryOne<{
       id: string;

@@ -117,7 +117,7 @@ async function uniqueBusinessSlug(name: string): Promise<string> {
 // ---------- Businesses ----------
 
 export const listBusinesses = createServerFn({ method: "GET" })
-  .validator((d: unknown) => listBusinessesSchema.parse(d))
+  .inputValidator((d: unknown) => listBusinessesSchema.parse(d))
   .handler(async ({ data }) => {
     const user = await getOptionalUser();
     let sql = "SELECT * FROM businesses";
@@ -147,7 +147,7 @@ export const listBusinesses = createServerFn({ method: "GET" })
   });
 
 export const getBusiness = createServerFn({ method: "GET" })
-  .validator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
   .handler(async ({ data }) => {
     const business = await queryOne<Business>(
       "SELECT * FROM businesses WHERE id = ? OR slug = ? ORDER BY CASE WHEN id = ? THEN 0 ELSE 1 END LIMIT 1",
@@ -164,7 +164,7 @@ export const getBusiness = createServerFn({ method: "GET" })
   });
 
 export const createBusiness = createServerFn({ method: "POST" })
-  .validator((d: unknown) => businessFieldsSchema.parse(d))
+  .inputValidator((d: unknown) => businessFieldsSchema.parse(d))
   .handler(async ({ data }) => {
     const user = await requireUser();
     const neighborhood = await findNeighborhood(data.neighborhood_id);
@@ -203,7 +203,7 @@ export const createBusiness = createServerFn({ method: "POST" })
   });
 
 export const updateBusiness = createServerFn({ method: "POST" })
-  .validator((d: unknown) => updateBusinessSchema.parse(d))
+  .inputValidator((d: unknown) => updateBusinessSchema.parse(d))
   .handler(async ({ data }) => {
     const user = await requireUser();
     const existing = await queryOne<{ id: string; owner_id: string }>(
@@ -257,7 +257,7 @@ export const updateBusiness = createServerFn({ method: "POST" })
   });
 
 export const moderateBusiness = createServerFn({ method: "POST" })
-  .validator((d: unknown) => businessModerationSchema.parse(d))
+  .inputValidator((d: unknown) => businessModerationSchema.parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     const existing = await queryOne<{ id: string }>(
@@ -284,7 +284,7 @@ export const moderateBusiness = createServerFn({ method: "POST" })
   });
 
 export const deleteBusiness = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
   .handler(async ({ data }) => {
     const user = await requireUser();
     const existing = await queryOne<{ id: string; owner_id: string }>(
@@ -305,7 +305,7 @@ export const listCategories = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const createCategory = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(100),
@@ -329,7 +329,7 @@ export const createCategory = createServerFn({ method: "POST" })
   });
 
 export const updateCategory = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         id: z.number().int().positive(),
@@ -355,7 +355,7 @@ export const updateCategory = createServerFn({ method: "POST" })
   });
 
 export const deleteCategory = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     await execute("DELETE FROM categories WHERE id = ?", data.id);
@@ -369,7 +369,7 @@ export const listCities = createServerFn({ method: "GET" }).handler(async () => 
 });
 
 export const createCity = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(100),
@@ -391,7 +391,7 @@ export const createCity = createServerFn({ method: "POST" })
   });
 
 export const updateCity = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         id: z.number().int().positive(),
@@ -415,7 +415,7 @@ export const updateCity = createServerFn({ method: "POST" })
   });
 
 export const deleteCity = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     await execute("DELETE FROM cities WHERE id = ?", data.id);
@@ -425,7 +425,7 @@ export const deleteCity = createServerFn({ method: "POST" })
 // ---------- Neighborhoods ----------
 
 export const listNeighborhoods = createServerFn({ method: "GET" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ cityId: z.number().int().positive().optional() }).strict().optional().parse(d),
   )
   .handler(async ({ data }) => {
@@ -442,7 +442,7 @@ export const listNeighborhoods = createServerFn({ method: "GET" })
   });
 
 export const createNeighborhood = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(100),
@@ -464,7 +464,7 @@ export const createNeighborhood = createServerFn({ method: "POST" })
   });
 
 export const updateNeighborhood = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         id: z.number().int().positive(),
@@ -488,7 +488,7 @@ export const updateNeighborhood = createServerFn({ method: "POST" })
   });
 
 export const deleteNeighborhood = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     await execute("DELETE FROM neighborhoods WHERE id = ?", data.id);
@@ -498,7 +498,7 @@ export const deleteNeighborhood = createServerFn({ method: "POST" })
 // ---------- Reviews ----------
 
 export const listReviews = createServerFn({ method: "GET" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ businessId: idSchema.optional() }).strict().optional().parse(d),
   )
   .handler(async ({ data }) => {
@@ -532,7 +532,7 @@ export const listReviews = createServerFn({ method: "GET" })
   });
 
 export const createReview = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         business_id: idSchema,
@@ -567,7 +567,7 @@ export const createReview = createServerFn({ method: "POST" })
   });
 
 export const deleteReview = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     await execute("DELETE FROM reviews WHERE id = ?", data.id);
@@ -593,7 +593,7 @@ export const listFavorites = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const toggleFavorite = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ business_id: idSchema }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ business_id: idSchema }).strict().parse(d))
   .handler(async ({ data }) => {
     const user = await requireUser();
     const business = await queryOne<{ id: string; status: string }>(
@@ -627,7 +627,7 @@ export const toggleFavorite = createServerFn({ method: "POST" })
 // ---------- Analytics ----------
 
 export const createAnalyticsEvent = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         event: z.enum([
@@ -671,7 +671,7 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(100).optional(),
@@ -710,7 +710,7 @@ export const listUsers = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const updateUserRole = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({ id: idSchema, role: z.enum(["admin", "owner", "user"]) })
       .strict()
@@ -731,7 +731,7 @@ export const updateUserRole = createServerFn({ method: "POST" })
   });
 
 export const deleteUser = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
+  .inputValidator((d: unknown) => z.object({ id: idSchema }).strict().parse(d))
   .handler(async ({ data }) => {
     const actor = await requireAdmin();
     if (actor.id === data.id) throw new Error("Não é possível excluir o próprio usuário.");

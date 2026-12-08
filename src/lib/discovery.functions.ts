@@ -6,7 +6,7 @@ const pausedMessage =
   "A importação automática de dados do Google Places está pausada. Cadastre o negócio manualmente.";
 
 export const searchPlaces = createServerFn({ method: "POST" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z
       .object({
         query: z.string().trim().min(1).max(160),
@@ -21,7 +21,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
   });
 
 export const getPlaceDetails = createServerFn({ method: "POST" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z
       .object({ placeId: z.string().trim().min(1).max(200) })
       .strict()
@@ -33,7 +33,7 @@ export const getPlaceDetails = createServerFn({ method: "POST" })
   });
 
 export const importPlace = createServerFn({ method: "POST" })
-  .validator((data: unknown) =>
+  .inputValidator((data: unknown) =>
     z
       .object({
         placeId: z.string().trim().min(1).max(200),
