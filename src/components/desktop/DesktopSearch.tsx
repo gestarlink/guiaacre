@@ -149,31 +149,38 @@ export function DesktopSearch({ initialCat }: { initialCat?: string }) {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {list.map((b) => (
-                <Link
+                <article
                   key={b.id}
-                  to="/negocio/$id"
-                  params={{ id: b.id }}
-                  className="group block rounded-2xl bg-card border border-border overflow-hidden hover:-translate-y-1 hover:shadow-elevated transition"
+                  className="rounded-2xl bg-card border border-border overflow-hidden hover:-translate-y-1 hover:shadow-elevated transition"
                 >
-                  <div className="relative h-44 bg-muted overflow-hidden">
-                    {b.image_url ? (
-                      <img
-                        src={b.image_url}
-                        alt={b.name}
-                        className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                      />
-                    ) : (
-                      <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
-                        Sem foto
+                  <Link
+                    to="/negocio/$id"
+                    params={{ id: b.id }}
+                    aria-label={`Ver detalhes de ${b.name}`}
+                    className="group block"
+                  >
+                    <div className="relative h-44 bg-muted overflow-hidden">
+                      {b.image_url ? (
+                        <img
+                          src={b.image_url}
+                          alt={b.name}
+                          className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
+                        />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
+                          Sem foto
+                        </div>
+                      )}
+                      <div className="absolute top-3 left-3">
+                        <TierBadge tier={b.tier} />
                       </div>
-                    )}
-                    <div className="absolute top-3 left-3">
-                      <TierBadge tier={b.tier} />
                     </div>
-                  </div>
+                  </Link>
                   <div className="p-4 space-y-2">
                     <h3 className="font-display font-semibold text-base leading-tight line-clamp-1">
-                      {b.name}
+                      <Link to="/negocio/$id" params={{ id: b.id }} className="hover:text-brand">
+                        {b.name}
+                      </Link>
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       {b.category} · {b.neighborhood}
@@ -185,7 +192,7 @@ export function DesktopSearch({ initialCat }: { initialCat?: string }) {
                       <WhatsAppButton phone={b.whatsapp} />
                     </div>
                   </div>
-                </Link>
+                </article>
               ))}
             </div>
           )}

@@ -301,9 +301,21 @@ function BusinessPage() {
             </div>
           </section>
 
-          <div className="px-5 mt-6">
-            <WhatsAppButton phone={b.whatsapp} size="lg" label="Chamar no WhatsApp" />
-          </div>
+          {(b.whatsapp || b.phone) && (
+            <div className="px-5 mt-6 space-y-2">
+              {b.whatsapp && (
+                <WhatsAppButton phone={b.whatsapp} size="lg" label="Chamar no WhatsApp" />
+              )}
+              {b.phone && (
+                <a
+                  href={`tel:${b.phone}`}
+                  className="w-full h-11 rounded-xl border border-border hover:bg-muted text-sm font-semibold inline-flex items-center justify-center gap-2"
+                >
+                  <Phone className="h-4 w-4" /> Ligar
+                </a>
+              )}
+            </div>
+          )}
         </MobileShell>
       </div>
     </>

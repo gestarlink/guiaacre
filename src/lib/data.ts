@@ -45,5 +45,13 @@ export const neighborhoods: Neighborhood[] = [
   { id: "joao-eduardo", name: "João Eduardo", image: joaoEduardo },
 ];
 
-export const waLink = (phone: string, msg = "Olá! Vi seu negócio no GuiaAcre.") =>
-  `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+export const waLink = (
+  phone: string | null | undefined,
+  msg = "Olá! Vi seu negócio no GuiaAcre.",
+) => {
+  const digits = phone?.replace(/\D/g, "") ?? "";
+  const internationalNumber = digits.length === 10 || digits.length === 11 ? `55${digits}` : digits;
+
+  if (internationalNumber.length < 12 || internationalNumber.length > 15) return null;
+  return `https://wa.me/${internationalNumber}?text=${encodeURIComponent(msg)}`;
+};

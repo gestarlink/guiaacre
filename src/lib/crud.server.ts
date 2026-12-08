@@ -50,7 +50,7 @@ const updateBusinessSchema = z
       .union([z.string().trim().min(1).max(150), z.number().int().positive()])
       .nullable()
       .optional(),
-    whatsapp: z.string().trim().min(8).max(20).optional(),
+    whatsapp: z.string().trim().min(8).max(20).nullable().optional(),
     address: optionalText(200),
     description: optionalText(1000),
     hours: optionalText(250),

@@ -2,13 +2,16 @@ import { MessageCircle } from "lucide-react";
 import { waLink } from "@/lib/data";
 
 type Props = {
-  phone: string;
+  phone: string | null | undefined;
   size?: "sm" | "md" | "lg";
   label?: string;
   className?: string;
 };
 
 export function WhatsAppButton({ phone, size = "sm", label, className = "" }: Props) {
+  const href = waLink(phone);
+  if (!href) return null;
+
   const base =
     "inline-flex items-center justify-center gap-1.5 rounded-full bg-whatsapp text-whatsapp-foreground font-semibold shadow-pill active:scale-95 transition-transform";
   const sizes = {
@@ -18,7 +21,7 @@ export function WhatsAppButton({ phone, size = "sm", label, className = "" }: Pr
   };
   return (
     <a
-      href={waLink(phone)}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
@@ -30,10 +33,13 @@ export function WhatsAppButton({ phone, size = "sm", label, className = "" }: Pr
   );
 }
 
-export function WhatsAppIconButton({ phone }: { phone: string }) {
+export function WhatsAppIconButton({ phone }: { phone: string | null | undefined }) {
+  const href = waLink(phone);
+  if (!href) return null;
+
   return (
     <a
-      href={waLink(phone)}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}

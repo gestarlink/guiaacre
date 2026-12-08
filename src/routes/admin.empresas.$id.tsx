@@ -121,7 +121,7 @@ function AdminEmpresaDetail() {
       address: biz.address,
       description: biz.description,
       hours: biz.hours,
-      whatsapp: biz.whatsapp,
+      whatsapp: biz.whatsapp ?? "",
       image_url: biz.image_url,
       latitude: biz.latitude,
       longitude: biz.longitude,
@@ -174,7 +174,7 @@ function AdminEmpresaDetail() {
               </Field>
               <Field label="WhatsApp">
                 <input
-                  value={biz.whatsapp}
+                  value={biz.whatsapp ?? ""}
                   onChange={(e) => update({ whatsapp: e.target.value })}
                   className="input"
                 />
@@ -383,7 +383,7 @@ function AdminEmpresaDetail() {
                 <MapPin className="h-3.5 w-3.5" /> {biz.neighborhood}
               </p>
               <p className="flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5" /> {biz.whatsapp}
+                <Phone className="h-3.5 w-3.5" /> {biz.whatsapp || "Telefone não informado"}
               </p>
             </div>
             <Link

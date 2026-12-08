@@ -258,35 +258,42 @@ function DesktopBusinessCard({
 }) {
   const isPremium = variant === "premium" || b.tier === "premium";
   return (
-    <Link
-      to="/negocio/$id"
-      params={{ id: b.id }}
+    <article
       className={`group block rounded-2xl bg-card overflow-hidden border transition hover:-translate-y-1 hover:shadow-elevated ${
         isPremium ? "border-amber-400/60 ring-1 ring-amber-400/30" : "border-border"
       }`}
     >
-      <div
-        className={`relative overflow-hidden ${variant === "premium" ? "h-52" : "h-44"} bg-muted`}
+      <Link
+        to="/negocio/$id"
+        params={{ id: b.id }}
+        aria-label={`Ver detalhes de ${b.name}`}
+        className="block"
       >
-        {b.image_url ? (
-          <img
-            src={b.image_url}
-            alt={b.name}
-            loading="lazy"
-            className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-          />
-        ) : (
-          <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
-            Sem foto
+        <div
+          className={`relative overflow-hidden ${variant === "premium" ? "h-52" : "h-44"} bg-muted`}
+        >
+          {b.image_url ? (
+            <img
+              src={b.image_url}
+              alt={b.name}
+              loading="lazy"
+              className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
+            />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">
+              Sem foto
+            </div>
+          )}
+          <div className="absolute top-3 left-3">
+            <TierBadge tier={b.tier} />
           </div>
-        )}
-        <div className="absolute top-3 left-3">
-          <TierBadge tier={b.tier} />
         </div>
-      </div>
+      </Link>
       <div className="p-4 space-y-2">
         <h3 className="font-display font-semibold text-base leading-tight line-clamp-1">
-          {b.name}
+          <Link to="/negocio/$id" params={{ id: b.id }} className="hover:text-brand">
+            {b.name}
+          </Link>
         </h3>
         <p className="text-xs text-muted-foreground">
           {b.category} · {b.neighborhood}
@@ -298,6 +305,6 @@ function DesktopBusinessCard({
           <WhatsAppButton phone={b.whatsapp} />
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

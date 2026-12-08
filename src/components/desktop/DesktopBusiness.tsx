@@ -198,17 +198,27 @@ export function DesktopBusiness({ id }: { id: string }) {
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl bg-card border border-border p-5 shadow-card">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Fale agora</p>
-            <p className="font-display font-bold text-2xl mt-1">WhatsApp direto</p>
-            <p className="text-sm text-muted-foreground mt-1">Atendimento em 1 clique</p>
-            <div className="mt-4">
-              <WhatsAppButton phone={b.whatsapp} size="lg" label="Chamar no WhatsApp" />
-            </div>
-            <a
-              href={`tel:${b.whatsapp}`}
-              className="mt-2 w-full h-11 rounded-xl border border-border hover:bg-muted text-sm font-semibold inline-flex items-center justify-center gap-2"
-            >
-              <Phone className="h-4 w-4" /> Ligar
-            </a>
+            <p className="font-display font-bold text-2xl mt-1">
+              {b.whatsapp ? "WhatsApp direto" : b.phone ? "Contato telefônico" : "Contato"}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              {b.whatsapp || b.phone
+                ? "Entre em contato com este negócio"
+                : "Telefone não informado"}
+            </p>
+            {b.whatsapp && (
+              <div className="mt-4">
+                <WhatsAppButton phone={b.whatsapp} size="lg" label="Chamar no WhatsApp" />
+              </div>
+            )}
+            {b.phone && (
+              <a
+                href={`tel:${b.phone}`}
+                className="mt-2 w-full h-11 rounded-xl border border-border hover:bg-muted text-sm font-semibold inline-flex items-center justify-center gap-2"
+              >
+                <Phone className="h-4 w-4" /> Ligar
+              </a>
+            )}
           </div>
 
           <div className="rounded-2xl bg-card border border-border p-5">

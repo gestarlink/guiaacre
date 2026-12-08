@@ -12,9 +12,10 @@ export type DBBusiness = {
   neighborhood: string;
   neighborhood_id: string;
   address: string | null;
+  phone: string | null;
   description: string | null;
   hours: string | null;
-  whatsapp: string;
+  whatsapp: string | null;
   image_url: string | null;
   highlight: boolean;
   tier: BusinessTier;
