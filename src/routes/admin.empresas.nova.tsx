@@ -68,7 +68,7 @@ function AdminNovaEmpresa() {
     try {
       const parsed = schema.parse(form);
       const cat = categories.find((c) => c.id === parsed.category_id)!;
-      const nb = neighborhoods.find((n) => n.id === parsed.neighborhood_id);
+      const nb = neighborhoods.find((n) => n.slug === parsed.neighborhood_id);
       if (!nb) throw new Error("Bairro inválido");
 
       await doCreate({
@@ -77,7 +77,7 @@ function AdminNovaEmpresa() {
           category: cat.name,
           category_id: cat.id,
           neighborhood: nb.name,
-          neighborhood_id: nb.id,
+          neighborhood_id: nb.slug,
           whatsapp: parsed.whatsapp.replace(/\D/g, ""),
           address: parsed.address || null,
           description: parsed.description || null,
@@ -85,7 +85,6 @@ function AdminNovaEmpresa() {
           image_url: form.image_url,
           latitude: form.latitude,
           longitude: form.longitude,
-          status: "approved",
         },
       });
       toast.success("Empresa cadastrada!");
@@ -170,7 +169,7 @@ function AdminNovaEmpresa() {
                 >
                   <option value="">Selecione...</option>
                   {neighborhoods.map((n) => (
-                    <option key={n.id} value={n.id}>
+                    <option key={n.id} value={n.slug}>
                       {n.name}
                     </option>
                   ))}

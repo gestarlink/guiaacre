@@ -64,6 +64,8 @@ export type Neighborhood = {
   name: string;
   slug: string;
   city_id: number;
+  city?: string | null;
+  city_slug?: string | null;
 };
 
 export type Review = {

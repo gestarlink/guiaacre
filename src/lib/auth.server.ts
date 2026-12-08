@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { SignJWT } from "jose";
 import bcrypt from "bcryptjs";
+import { z } from "zod";
 import { queryOne, execute } from "./db.server";
+import { getJwtSecret } from "./jwt-secret.server";
 import {
   setTokenCookie,
   clearTokenCookie,
@@ -9,9 +11,34 @@ import {
   getUserFromToken,
 } from "./auth-utils.server";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dev-secret-change-in-production",
-);
+const signUpSchema = z
+  .object({
+    email: z.string().trim().email().max(254).transform((email) => email.toLowerCase()),
+    password: z
+      .string()
+      .min(8)
+      .max(72)
+      .refine(
+        (password) => new TextEncoder().encode(password).byteLength <= 72,
+        "A senha deve ocupar no máximo 72 bytes.",
+      ),
+    name: z.string().trim().min(2).max(100),
+  })
+  .strict();
+
+const signInSchema = z
+  .object({
+    email: z.string().trim().email().max(254).transform((email) => email.toLowerCase()),
+    password: z
+      .string()
+      .min(1)
+      .max(72)
+      .refine(
+        (password) => new TextEncoder().encode(password).byteLength <= 72,
+        "A senha deve ocupar no máximo 72 bytes.",
+      ),
+  })
+  .strict();
 
 export type AuthUser = {
   id: string;
@@ -22,10 +49,10 @@ export type AuthUser = {
 };
 
 export const signUp = createServerFn({ method: "POST" })
-  .validator((d: { email: string; password: string; name: string }) => d)
+  .validator((d: unknown) => signUpSchema.parse(d))
   .handler(async ({ data }) => {
     const existing = await queryOne<{ id: string }>(
-      "SELECT id FROM users WHERE email = ?",
+      "SELECT id FROM users WHERE lower(email) = ?",
       data.email,
     );
     if (existing) throw new Error("Email já cadastrado");
@@ -48,17 +75,16 @@ export const signUp = createServerFn({ method: "POST" })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
       .setExpirationTime("7d")
-      .sign(JWT_SECRET);
+      .sign(getJwtSecret());
 
     setTokenCookie(token);
     return {
-      token,
       user: { id, email: data.email, name: data.name, role: "user", avatar_url: null },
     };
   });
 
 export const signIn = createServerFn({ method: "POST" })
-  .validator((d: { email: string; password: string }) => d)
+  .validator((d: unknown) => signInSchema.parse(d))
   .handler(async ({ data }) => {
     const user = await queryOne<{
       id: string;
@@ -68,7 +94,7 @@ export const signIn = createServerFn({ method: "POST" })
       role: string;
       avatar_url: string | null;
     }>(
-      "SELECT id, email, name, password_hash, role, avatar_url FROM users WHERE email = ?",
+      "SELECT id, email, name, password_hash, role, avatar_url FROM users WHERE lower(email) = ?",
       data.email,
     );
     if (!user) throw new Error("Email ou senha inválidos");
@@ -80,11 +106,10 @@ export const signIn = createServerFn({ method: "POST" })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
       .setExpirationTime("7d")
-      .sign(JWT_SECRET);
+      .sign(getJwtSecret());
 
     setTokenCookie(token);
     return {
-      token,
       user: {
         id: user.id,
         email: user.email,

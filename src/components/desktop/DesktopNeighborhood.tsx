@@ -4,12 +4,13 @@ import { useBusinesses } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { TierBadge } from "@/components/TierBadge";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { matchesNeighborhood } from "@/lib/neighborhoods";
 
 export function DesktopNeighborhood({ slug }: { slug: string }) {
   const { data: neighborhoods } = useNeighborhoods();
   const { data } = useBusinesses();
   const neighborhood = neighborhoods.find((n) => n.slug === slug);
-  const list = data.filter((b) => b.neighborhood_id === slug);
+  const list = neighborhood ? data.filter((b) => matchesNeighborhood(b, neighborhood)) : [];
 
   if (!neighborhood) {
     return (
@@ -24,14 +25,7 @@ export function DesktopNeighborhood({ slug }: { slug: string }) {
 
   return (
     <div>
-      <div className="relative h-72 bg-muted overflow-hidden">
-        {neighborhood.image_url && (
-          <img
-            src={neighborhood.image_url}
-            alt={neighborhood.name}
-            className="h-full w-full object-cover"
-          />
-        )}
+      <div className="relative h-72 bg-gradient-to-br from-brand/80 via-brand/60 to-brand/30 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/30" />
         <div className="absolute inset-0 mx-auto max-w-7xl px-6 flex flex-col justify-end pb-10 text-white">
           <Link

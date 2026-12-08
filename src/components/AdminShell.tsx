@@ -13,7 +13,7 @@ import {
   Users,
   MessageSquare,
   BarChart3,
-  Sparkles,
+  ClipboardList,
 } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,7 +21,7 @@ import logo from "@/assets/logo-guiaacre.png";
 
 const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { to: "/admin/descoberta", label: "IA Descoberta", icon: Sparkles, exact: false },
+  { to: "/admin/descoberta", label: "Cadastro em campo", icon: ClipboardList, exact: false },
   { to: "/admin/empresas", label: "Empresas", icon: Store, exact: false },
   { to: "/admin/avaliacoes", label: "Avaliações", icon: MessageSquare, exact: false },
   { to: "/admin/usuarios", label: "Usuários", icon: Users, exact: false },

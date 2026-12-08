@@ -22,7 +22,7 @@ function slugify(s: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-const emptyForm = { name: "", emoji: "", icon: "", sort_order: 0 };
+const emptyForm = { name: "", description: "", icon: "" };
 
 function AdminCategoriasPage() {
   const { user, isAdmin, loading } = useAuth();
@@ -49,7 +49,7 @@ function AdminCategoriasPage() {
 
   const startNew = () => {
     setEditing(null);
-    setForm({ ...emptyForm, sort_order: data.length + 1 });
+    setForm(emptyForm);
     setShowForm(true);
   };
 
@@ -57,9 +57,8 @@ function AdminCategoriasPage() {
     setEditing(c);
     setForm({
       name: c.name,
-      emoji: c.emoji ?? "",
-      icon: c.icon_url ?? "",
-      sort_order: c.sort_order,
+      description: c.description ?? "",
+      icon: c.icon ?? "",
     });
     setShowForm(true);
   };
@@ -71,7 +70,7 @@ function AdminCategoriasPage() {
       const payload = {
         name: form.name.trim(),
         slug: editing?.slug || slugify(form.name),
-        description: form.emoji.trim() || null,
+        description: form.description.trim() || null,
         icon: form.icon.trim() || null,
       };
       if (editing) {
@@ -90,10 +89,10 @@ function AdminCategoriasPage() {
     }
   };
 
-  const onDelete = async (id: string) => {
+  const onDelete = async (id: number) => {
     if (!confirm("Excluir esta categoria?")) return;
     try {
-      await doDelete({ data: { id: Number(id) } });
+      await doDelete({ data: { id } });
       toast.success("Excluída");
       refetch();
     } catch (err) {
@@ -146,20 +145,11 @@ function AdminCategoriasPage() {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-muted-foreground">Emoji</span>
-              <input
-                value={form.emoji}
-                onChange={(e) => setForm({ ...form, emoji: e.target.value })}
-                placeholder="🍔"
-                className="input mt-1"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-muted-foreground">Ordem</span>
-              <input
-                type="number"
-                value={form.sort_order}
-                onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}
+              <span className="text-xs font-medium text-muted-foreground">Descrição</span>
+              <textarea
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                rows={2}
                 className="input mt-1"
               />
             </label>
@@ -212,21 +202,20 @@ function AdminCategoriasPage() {
               >
                 <div
                   className="h-12 w-12 rounded-lg flex items-center justify-center shrink-0 text-2xl"
-                  style={{ background: c.color ?? "var(--muted)" }}
+                  style={{ background: "var(--muted)" }}
                 >
-                  {c.icon_url ? (
-                    <img src={c.icon_url} alt={c.name} className="h-10 w-10 object-contain" />
-                  ) : c.emoji ? (
-                    c.emoji
+                  {c.icon ? (
+                    <img src={c.icon} alt={c.name} className="h-10 w-10 object-contain" />
                   ) : (
                     <Tag className="h-5 w-5 text-muted-foreground" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-display font-semibold truncate">{c.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    /{c.slug} · ordem {c.sort_order}
-                  </p>
+                  <p className="text-xs text-muted-foreground">/{c.slug}</p>
+                  {c.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-1">{c.description}</p>
+                  )}
                 </div>
                 <button
                   onClick={() => startEdit(c)}

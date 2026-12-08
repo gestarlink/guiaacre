@@ -40,22 +40,7 @@ export function getDB(): D1Database {
     /* storage */
   }
 
-  // For DIAGNOSTIC: create a mock D1 that always returns empty arrays
-  // so we can see if the site loads at all (error is elsewhere)
-  const mockDb = {
-    prepare: () => ({
-      bind: () => ({
-        all: async () => ({ results: [] }),
-        first: async () => null,
-        run: async () => ({ success: true, results: [], meta: {} }),
-      }),
-      all: async () => ({ results: [] }),
-      first: async () => null,
-      run: async () => ({ success: true, results: [], meta: {} }),
-    }),
-  } as unknown as D1Database;
-  _db = mockDb;
-  return _db;
+  throw new Error("Banco D1 não configurado: verifique o binding DB do ambiente Cloudflare.");
 }
 
 export async function query<T>(sql: string, ...params: unknown[]): Promise<T[]> {

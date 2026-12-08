@@ -6,6 +6,7 @@ import { DesktopNeighborhood } from "@/components/desktop/DesktopNeighborhood";
 import { BusinessRow } from "@/components/BusinessCard";
 import { useBusinesses } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
+import { matchesNeighborhood } from "@/lib/neighborhoods";
 
 export const Route = createFileRoute("/bairro/$id")({
   head: ({ params }) => ({
@@ -25,7 +26,7 @@ function NeighborhoodPage() {
   const { data: neighborhoods, loading: nLoading } = useNeighborhoods();
   const { data } = useBusinesses();
   const neighborhood = neighborhoods.find((n) => n.slug === id);
-  const list = data.filter((b) => b.neighborhood_id === id);
+  const list = neighborhood ? data.filter((b) => matchesNeighborhood(b, neighborhood)) : [];
 
   if (!nLoading && !neighborhood) {
     return (

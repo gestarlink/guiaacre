@@ -6,6 +6,7 @@ import { useBusinesses } from "@/hooks/useBusinesses";
 import { useNeighborhoods } from "@/hooks/useNeighborhoods";
 import { TierBadge } from "@/components/TierBadge";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { matchesNeighborhood } from "@/lib/neighborhoods";
 
 export function DesktopSearch({ initialCat }: { initialCat?: string }) {
   const [q, setQ] = useState("");
@@ -14,10 +15,11 @@ export function DesktopSearch({ initialCat }: { initialCat?: string }) {
   const { data } = useBusinesses();
   const { data: neighborhoods } = useNeighborhoods();
 
+  const selectedNeighborhood = neighborhoods.find((n) => n.slug === neighborhood);
   const list = data.filter(
     (b) =>
       (!cat || b.category_id === cat) &&
-      (!neighborhood || b.neighborhood_id === neighborhood) &&
+      (!neighborhood || (!!selectedNeighborhood && matchesNeighborhood(b, selectedNeighborhood))) &&
       (!q ||
         b.name.toLowerCase().includes(q.toLowerCase()) ||
         b.category.toLowerCase().includes(q.toLowerCase()) ||
@@ -119,14 +121,14 @@ export function DesktopSearch({ initialCat }: { initialCat?: string }) {
                 {neighborhoods.map((n) => (
                   <button
                     key={n.id}
-                    onClick={() => setNeighborhood(n.id === neighborhood ? null : n.id)}
+                    onClick={() => setNeighborhood(n.slug === neighborhood ? null : n.slug)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition ${
-                      neighborhood === n.id ? "bg-brand text-brand-foreground" : "hover:bg-muted"
+                      neighborhood === n.slug ? "bg-brand text-brand-foreground" : "hover:bg-muted"
                     }`}
                   >
                     {n.name}{" "}
                     <span
-                      className={`text-xs ${neighborhood === n.id ? "opacity-80" : "text-muted-foreground"}`}
+                      className={`text-xs ${neighborhood === n.slug ? "opacity-80" : "text-muted-foreground"}`}
                     >
                       · {n.city}
                     </span>

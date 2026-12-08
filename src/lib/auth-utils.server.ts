@@ -1,23 +1,27 @@
 import { setCookie, getCookie } from "@tanstack/react-start/server";
 import { jwtVerify } from "jose";
 import { queryOne } from "./db.server";
+import { getJwtSecret } from "./jwt-secret.server";
 import type { AuthUser } from "./auth.server";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dev-secret-change-in-production",
-);
 
 export function setTokenCookie(token: string) {
   setCookie("guiaacre_token", token, {
     path: "/",
     maxAge: 604800,
     sameSite: "lax",
-    httpOnly: false,
+    httpOnly: true,
+    secure: process.env.NODE_ENV !== "development",
   });
 }
 
 export function clearTokenCookie() {
-  setCookie("guiaacre_token", "", { path: "/", maxAge: 0 });
+  setCookie("guiaacre_token", "", {
+    path: "/",
+    maxAge: 0,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV !== "development",
+  });
 }
 
 export function getTokenFromCookie(): string | null {
@@ -29,15 +33,19 @@ export function getTokenFromCookie(): string | null {
 }
 
 export async function getUserFromToken(token: string): Promise<AuthUser | null> {
+  let userId: string;
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    return queryOne<AuthUser>(
-      "SELECT id, email, name, role, avatar_url FROM users WHERE id = ?",
-      payload.sub as string,
-    );
+    const { payload } = await jwtVerify(token, getJwtSecret());
+    if (typeof payload.sub !== "string") return null;
+    userId = payload.sub;
   } catch {
     return null;
   }
+
+  return queryOne<AuthUser>(
+    "SELECT id, email, name, role, avatar_url FROM users WHERE id = ?",
+    userId,
+  );
 }
 
 export async function requireAdmin(): Promise<AuthUser> {

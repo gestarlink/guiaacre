@@ -28,7 +28,7 @@ function AdminMunicipiosPage() {
   const { data, refetch } = useCities();
   const [editing, setEditing] = useState<DBCity | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: "", uf: "AC", sort_order: 0 });
+  const [form, setForm] = useState({ name: "", state: "AC" });
   const [saving, setSaving] = useState(false);
 
   const doCreate = useServerFn(createCity);
@@ -42,18 +42,18 @@ function AdminMunicipiosPage() {
   const reset = () => {
     setEditing(null);
     setShowForm(false);
-    setForm({ name: "", uf: "AC", sort_order: 0 });
+    setForm({ name: "", state: "AC" });
   };
 
   const startNew = () => {
     setEditing(null);
-    setForm({ name: "", uf: "AC", sort_order: 0 });
+    setForm({ name: "", state: "AC" });
     setShowForm(true);
   };
 
   const startEdit = (c: DBCity) => {
     setEditing(c);
-    setForm({ name: c.name, uf: c.uf, sort_order: c.sort_order });
+    setForm({ name: c.name, state: c.state });
     setShowForm(true);
   };
 
@@ -64,7 +64,7 @@ function AdminMunicipiosPage() {
       const payload = {
         name: form.name.trim(),
         slug: editing?.slug || slugify(form.name),
-        state: (form.uf.trim() || "AC").toUpperCase().slice(0, 2),
+        state: (form.state.trim() || "AC").toUpperCase(),
       };
       if (editing) {
         await doUpdate({ data: { ...payload, id: editing.id } });
@@ -82,10 +82,10 @@ function AdminMunicipiosPage() {
     }
   };
 
-  const onDelete = async (id: string) => {
+  const onDelete = async (id: number) => {
     if (!confirm("Excluir este município?")) return;
     try {
-      await doDelete({ data: { id: Number(id) } });
+      await doDelete({ data: { id } });
       toast.success("Excluído");
       refetch();
     } catch (err) {
@@ -140,18 +140,9 @@ function AdminMunicipiosPage() {
             <label className="block">
               <span className="text-xs font-medium text-muted-foreground">UF</span>
               <input
-                value={form.uf}
+                value={form.state}
                 maxLength={2}
-                onChange={(e) => setForm({ ...form, uf: e.target.value.toUpperCase() })}
-                className="input mt-1"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-muted-foreground">Ordem</span>
-              <input
-                type="number"
-                value={form.sort_order}
-                onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })}
                 className="input mt-1"
               />
             </label>
@@ -197,7 +188,7 @@ function AdminMunicipiosPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-display font-semibold truncate">{c.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {c.uf} · /{c.slug}
+                    {c.state} · /{c.slug}
                   </p>
                 </div>
                 <button
